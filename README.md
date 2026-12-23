@@ -1,0 +1,117 @@
+# AppTwin
+
+**Let people try your real interface, without giving them your real backend.**
+
+AppTwin is a small, dependency-free JavaScript toolkit for building interactive, synthetic-data demos. Instead of recording a prescribed click path, retain your app's components and explicitly implement the local API behavior you want to demonstrate. Visitors can choose their own actions and see the results, even offline after the example is cached.
+
+> Early preview (0.1.0). This is not a universal application cloner, a network interceptor, or an authentication sandbox. You author the synthetic behavior. See the [safety checklist](docs/safety.md).
+
+![The example café guest interface](docs/demo-guest.png)
+
+## Try the café
+
+Requirements: Node.js 22 or newer and npm. No database, API key or account required.
+
+```sh
+git clone https://github.com/Axiki/apptwin.git
+cd apptwin
+npm ci
+npm run build
+npm run preview
+```
+
+Open `http://127.0.0.1:4173`. Pick any combination of six items, place an order, switch from **Guest** to **Kitchen**, prepare it, mark it ready, and hand it over. Switch to Guest to see status. Reload to recover saved state. Reset clears the synthetic state. Wait for **Offline shell ready** before disconnecting; then the built demo can reload without internet. The development server intentionally does not install a service worker.
+
+![The example Kitchen view](docs/demo-kitchen.png)
+
+## Why this exists
+
+A screenshot-driven demo is useful for guided walkthroughs, but it cannot represent every order, edit or status combination. A traditional staging environment can be expensive to maintain or accidentally retain customer data. AppTwin is an alternative for teams willing to maintain a small synthetic API alongside their frontend. It complements, not replaces, a test environment or production security controls.
+
+## Use the engine in your app
+
+Install from a checked-out copy with `npm install /path/to/apptwin`, or install from the source repository once it is public. No npm registry release yet. Its runtime has zero dependencies.
+
+```js
+import { createTwin } from 'apptwin';
+
+const twin = createTwin({
+  id: 'my-product-demo',
+  version: 1,
+  roles: ['viewer', 'editor'],
+  initialRole: 'viewer',
+  storage: localStorage, // optional, use a memory-only twin for ephemeral sessions
+  seed: () => ({ tasks: [{ id: 1, title: 'Example task', done: false }] }),
+  routes: [
+    {
+      method: 'GET', path: '/tasks', roles: ['viewer', 'editor'],
+      handle: ({ state }) => state.tasks
+    },
+    {
+      method: 'POST', path: '/tasks', roles: ['editor'],
+      handle: ({ state, body, error }) => {
+        if (typeof body?.title !== 'string' || !body.title.trim()) {
+          error(400, 'Title required');
+        }
+        const task = { id: Math.max(0, ...state.tasks.map(t => t.id)) + 1,
+          title: body.title, done: false };
+        state.tasks.push(task);
+        return task;
+      }
+    }
+  ]
+});
+
+twin.get('/tasks');
+twin.setRole('editor'); // deliberately simulated identity, not real login
+twin.post('/tasks', { title: 'A new synthetic task' });
+```
+
+### Adapter pattern
+
+Keep your real UI and define a separate tiny local adapter in an explicitly selected demo build. E.g. in a React screen:
+
+```jsx
+const revision = useSyncExternalStore(twin.subscribe, twin.getRevision);
+const tasks = twin.get('/tasks');
+```
+
+The hook re-renders on writes, role changes and reset. Use your existing UI's normal API adapter separately. Keep production endpoints and credentials out of the demo bundle entirely; do not add a fallback to real `fetch()` or implement a runtime switch that can escape the demo.
+
+### API
+
+| Member | Behavior |
+| --- | --- |
+| `createTwin(config)` | Creates an isolated instance, optionally restores versioned local state. |
+| `request(method, path, body?)` | Calls the exact synthetic route, synchronously. Unknown paths and roles fail closed. |
+| `get`, `post`, `put`, `delete` | Convenience wrappers around request. PATCH uses `request`. |
+| `setRole(role)` / `getRole()` | Choose a mock role; client-side demonstration only. |
+| `subscribe(listener)` / `getRevision()` | Observe changes and integrate external-store hooks. Returns unsubscribe. |
+| `reset()` | Replace state with the seed, remove this version's snapshot, reset mock role. |
+| `getStorageWarning()` | Check whether reading, saving or clearing browser storage failed. |
+| `TwinError.status` | Numeric error code for explicit bad requests, missing routes, wrong mock role or state. |
+
+Handlers receive cloned state and input and return cloned results. GET writes are discarded, successful writes commit atomically at the instance level, thrown handlers roll back. Exact local paths only; no query strings, wildcards, dynamic URL parameters or asynchronous handlers in version 0.1.0. Supply identifiers in validated request bodies. Handlers and seed must be trusted, deterministic, synchronous and JSON-compatible; persistence is browser-local and does not synchronize multiple tabs. A version bump uses a separate storage key. Seed snapshots on the same origin are not private or authenticated.
+
+## Safety boundaries
+
+- The engine has no fetch transport and cannot fall back to production. It **does not** sandbox arbitrary handler code or third-party scripts.
+- The example build uses a restrictive production CSP (`connect-src 'none'`, no remote scripts/forms), and its service worker caches only the versioned bundled files and denies other intercepted requests. First load still downloads the static app shell.
+- Use a separate dedicated origin for your demo. Never share an origin with a production app: the example worker owns its scope and will deny unlisted paths.
+- All café menu, prices and orders are invented. No real logins or payments. Do not embed user records, credentials or live tokens.
+- This is a demo runtime, not a security boundary for hostile code. Review your own code and enforce production server authorization normally.
+
+## Develop, test, contribute
+
+```sh
+npm ci
+npm test                       # unit and domain tests
+npm run build
+npx playwright install --with-deps chromium
+npm run test:e2e                # desktop and phone-sized browser workflows
+npm run pack:check              # inspect the package contents
+```
+
+The first preview targets static React/Vite apps; the engine itself does not depend on React. Next priorities: adapters for more patterns, opt-in schema validation, and fixture tooling based on feedback from developers maintaining real applications. Please open issues with reproducible examples using invented data. See [CONTRIBUTING](CONTRIBUTING.md).
+
+MIT licensed. No paid plan or telemetry in the project.
