@@ -1,0 +1,35 @@
+{
+  "name": "apptwin",
+  "version": "0.1.0",
+  "description": "Explicit, fail-closed local API twins for interactive web app demos",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build && node scripts/offline.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "pack:check": "npm pack --dry-run"
+  },
+  "devDependencies": {
+    "vite": "^7.3.1",
+    "@playwright/test": "^1.58.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}
