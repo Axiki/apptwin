@@ -100,3 +100,44 @@ test("production CSP denies external fetch attempts and worker denies unlisted n
   }
   expect(denied).toBeTruthy();
 });
+
+test("keyboard-only café order reaches the kitchen and back offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await expect(page.getByLabel("Offline shell ready")).toBeVisible();
+  await context.setOffline(true);
+
+  async function tabTo(name, key = "Tab") {
+    const button = page.getByRole("button", { name });
+    await expect(button).toBeEnabled();
+    // Allow one pass through the controls, so a focus trap fails the test.
+    const limit = await page.getByRole("button").count();
+    for (let i = 0; i < limit; i++) {
+      await page.keyboard.press(key);
+      if (await button.evaluate((el) => el.matches(":focus"))) break;
+    }
+    await expect(button).toBeFocused();
+    await expect(button).toBeInViewport();
+    await expect(button).toHaveCSS("outline-style", "solid");
+    await expect(button).not.toHaveCSS("outline-width", "0px");
+  }
+
+  await tabTo("Add Flat white");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".subtotal")).toContainText("$4.50");
+  await tabTo("Place demo order");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".track")).toContainText("Order #101");
+
+  await tabTo("02 / Kitchen", "Shift+Tab");
+  await page.keyboard.press("Enter");
+  await tabTo("Start preparing");
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Mark ready" })).toBeVisible();
+
+  await tabTo("01 / Guest", "Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".track")).toContainText("Preparing");
+});
