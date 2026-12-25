@@ -6,11 +6,15 @@ AppTwin is a small, dependency-free JavaScript toolkit for building interactive,
 
 > Early preview (0.1.0). This is not a universal application cloner, a network interceptor, or an authentication sandbox. You author the synthetic behavior. See the [safety checklist](docs/safety.md).
 
+**[Try the live café demo (no signup)](https://apptwin-demo.axiki.chatgpt.site)** · [Install the engine](#use-the-engine-in-your-app) · [Good first issues](https://github.com/Axiki/apptwin/labels/good%20first%20issue) · [0.2 roadmap](https://github.com/Axiki/apptwin/issues/6)
+
 ![The example café guest interface](docs/demo-guest.png)
 
 ## Try the café
 
-Requirements: Node.js 22 or newer and npm. No database, API key or account required.
+In 30 seconds: add any items, place an order, switch to Kitchen, progress the order, return to Guest, and reload. It is a real, stateful synthetic workflow rather than a fixed recording. **[Play it now](https://apptwin-demo.axiki.chatgpt.site)**.
+
+To run it locally, requirements: Node.js 22 or newer and npm. No database, API key or account required.
 
 ```sh
 git clone https://github.com/Axiki/apptwin.git
@@ -30,7 +34,15 @@ A screenshot-driven demo is useful for guided walkthroughs, but it cannot repres
 
 ## Use the engine in your app
 
-Install from a checked-out copy with `npm install /path/to/apptwin`, or install from the source repository once it is public. No npm registry release yet. Its runtime has zero dependencies.
+Use an immutable source snapshot of the public package, verified on Node.js 24. Node.js 22+ is supported. No npm registry release yet; the engine has zero runtime dependencies.
+
+In an existing project, run:
+
+```sh
+npm install --ignore-scripts https://codeload.github.com/Axiki/apptwin/tar.gz/2371e1786f7e78a651ddbc493762899c4b52e983
+```
+
+Starting from scratch? Create a folder, run `npm init -y` and the install command above, save this example as `quickstart.mjs`, then run `node quickstart.mjs`. No server, credentials or database required.
 
 ```js
 import { createTwin } from 'apptwin';
@@ -40,7 +52,7 @@ const twin = createTwin({
   version: 1,
   roles: ['viewer', 'editor'],
   initialRole: 'viewer',
-  storage: localStorage, // optional, use a memory-only twin for ephemeral sessions
+  // storage: localStorage, // optional, browser only; omit for ephemeral sessions
   seed: () => ({ tasks: [{ id: 1, title: 'Example task', done: false }] }),
   routes: [
     {
@@ -62,9 +74,17 @@ const twin = createTwin({
   ]
 });
 
-twin.get('/tasks');
+console.log(twin.get('/tasks')); // one synthetic task
+try {
+  twin.post('/tasks', { title: 'Not allowed yet' });
+} catch (error) {
+  console.log(error.status); // 403: viewer cannot write
+}
 twin.setRole('editor'); // deliberately simulated identity, not real login
 twin.post('/tasks', { title: 'A new synthetic task' });
+console.log(twin.get('/tasks')); // two synthetic tasks
+twin.reset();
+console.log(twin.get('/tasks')); // back to one
 ```
 
 ### Adapter pattern
