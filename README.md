@@ -106,6 +106,7 @@ Handlers receive cloned state and input and return cloned results. GET writes ar
 ```sh
 npm ci
 npm test                       # unit and domain tests
+npm run test:types             # compile a TypeScript consumer against the packed package
 npm run build
 npx playwright install --with-deps chromium
 npm run test:e2e                # desktop and phone-sized browser workflows
