@@ -554,7 +554,10 @@ function App() {
           <strong>AppTwin</strong> · one explicit local API, real interactive
           flows.
         </div>
-        <span>MIT open source · built for developers</span>
+        <nav className="footer-links" aria-label="Developer resources">
+          <a href="https://github.com/Axiki/apptwin#use-the-engine-in-your-app" target="_blank" rel="noopener noreferrer">Use AppTwin in your app</a>
+          <a href="https://github.com/Axiki/apptwin/labels/good%20first%20issue" target="_blank" rel="noopener noreferrer">Pick a first issue</a>
+        </nav>
       </footer>
     </main>
   );

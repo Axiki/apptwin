@@ -26,6 +26,15 @@ test("real order flow survives offline reload, staff updates, reset; no external
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText("Offline · working")).toBeVisible();
+  const install = page.getByRole("link", { name: "Use AppTwin in your app" });
+  const contribute = page.getByRole("link", { name: "Pick a first issue" });
+  await expect(install).toHaveAttribute("href", "https://github.com/Axiki/apptwin#use-the-engine-in-your-app");
+  await expect(contribute).toHaveAttribute("href", "https://github.com/Axiki/apptwin/labels/good%20first%20issue");
+  for (const link of [install, contribute]) {
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
   await page.getByRole("button", { name: "Add Flat white" }).click();
   await page.getByRole("button", { name: "Add Flat white" }).click();
   await page.getByRole("button", { name: "Add Avocado toast" }).click();
