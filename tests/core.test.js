@@ -167,6 +167,28 @@ test("listeners notified only on writes and role change; unsubscribe works", () 
   t.reset();
   assert.equal(x, 2);
 });
+test("throwing subscriber does not interrupt committed writes, persistence, or other listeners", () => {
+  const s = storage();
+  const t = cafeTwin(s);
+  const startRev = t.getRevision();
+  const seen = [];
+  const offBroken = t.subscribe(() => {
+    throw new Error("broken observer");
+  });
+  t.subscribe(() => seen.push(t.getRevision()));
+
+  const first = t.post("/orders", { items });
+  assert.equal(first.total, 1700);
+  assert.equal(t.getRevision(), startRev + 1);
+  assert.deepEqual(seen, [startRev + 1]);
+  assert.deepEqual(cafeTwin(s).get("/orders"), [first]);
+
+  offBroken();
+  const second = t.post("/orders", { items });
+  assert.equal(t.getRevision(), startRev + 2);
+  assert.deepEqual(seen, [startRev + 1, startRev + 2]);
+  assert.deepEqual(cafeTwin(s).get("/orders"), [first, second]);
+});
 test("generic CRUD routes support put and delete with explicit data validation", () => {
   const t = createTwin({
     id: "crud",
