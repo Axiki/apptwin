@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AppTwin vanilla task list</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">{ "imports": { "apptwin": "./node_modules/apptwin/src/index.js" } }</script>
+  <script type="module" src="./main.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; }
+    form, .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0; }
+    ul { padding: 0; list-style: none; }
+    li { padding: .25rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Task list</h1>
+  <p>Invented data and mock roles. Nothing is sent to a server.</p>
+  <div id="app">
+    <div class="bar">
+      <label>Role
+        <select id="role">
+          <option value="viewer">viewer</option>
+          <option value="editor">editor</option>
+        </select>
+      </label>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <form id="add">
+      <label for="title">New task</label>
+      <input id="title" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+    <ul id="tasks"></ul>
+    <p id="status" role="status"></p>
+  </div>
+</body>
+</html>
