@@ -8,6 +8,10 @@ AppTwin is a small, dependency-free JavaScript toolkit for building interactive,
 
 **[Try the live café demo (no signup)](https://apptwin-demo.axiki.chatgpt.site)** · [Run the tiny vanilla JS example](examples/vanilla-tasks) · [Install the engine](#use-the-engine-in-your-app) · [Contribute](CONTRIBUTING.md)
 
+[![18-second walkthrough of a synthetic café order, from Guest to Kitchen and back](docs/apptwin-live-cafe-demo-18s.gif)](https://apptwin-demo.axiki.chatgpt.site)
+
+Actual captures from the interactive demo. [Try it yourself](https://apptwin-demo.axiki.chatgpt.site).
+
 ![The example café guest interface](docs/demo-guest.png)
 
 ## Try the café
