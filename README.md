@@ -6,7 +6,7 @@ AppTwin is a small, dependency-free JavaScript toolkit for building interactive,
 
 > Early preview (0.1.0). This is not a universal application cloner, a network interceptor, or an authentication sandbox. You author the synthetic behavior. See the [safety checklist](docs/safety.md).
 
-**[Try the live café demo (no signup)](https://apptwin-demo.axiki.chatgpt.site)** · [Install the engine](#use-the-engine-in-your-app) · [Good first issues](https://github.com/Axiki/apptwin/labels/good%20first%20issue) · [0.2 roadmap](https://github.com/Axiki/apptwin/issues/6)
+**[Try the live café demo (no signup)](https://apptwin-demo.axiki.chatgpt.site)** · [Run the tiny vanilla JS example](examples/vanilla-tasks) · [Install the engine](#use-the-engine-in-your-app) · [Contribute](CONTRIBUTING.md)
 
 ![The example café guest interface](docs/demo-guest.png)
 
@@ -27,6 +27,21 @@ npm run preview
 Open `http://127.0.0.1:4173`. Pick any combination of six items, place an order, switch from **Guest** to **Kitchen**, prepare it, mark it ready, and hand it over. Switch to Guest to see status. Reload to recover saved state. Reset clears the synthetic state. Wait for **Offline shell ready** before disconnecting; then the built demo can reload without internet. The development server intentionally does not install a service worker.
 
 ![The example Kitchen view](docs/demo-kitchen.png)
+
+## A smaller example without React
+
+The [vanilla JavaScript task list](examples/vanilla-tasks/README.md) is a useful starting point if the full café feels too big. It has one mock viewer/editor switch, two invented tasks, a rejected write, a successful write and a reset. It keeps state in memory, so reloading resets the example. It is not the persistence demo.
+
+With Node 22.13+ (use the latest Node 22 release) and a clone of this repository:
+
+```sh
+cd examples/vanilla-tasks
+npm ci
+npm test
+npm start
+```
+
+Open `http://127.0.0.1:4174`. No database, account, API key, build step or React required. The example installs AppTwin from the repository checkout and uses its public API. See the [example README](examples/vanilla-tasks/README.md) for expected behavior.
 
 ## Why this exists
 
@@ -133,6 +148,8 @@ npm run test:e2e                # desktop and phone-sized browser workflows
 npm run pack:check              # inspect the package contents
 ```
 
-The first preview targets static React/Vite apps; the engine itself does not depend on React. Next priorities: adapters for more patterns, opt-in schema validation, and fixture tooling based on feedback from developers maintaining real applications. Please open issues with reproducible examples using invented data. See [CONTRIBUTING](CONTRIBUTING.md).
+The first preview targets static React/Vite apps; the engine itself does not depend on React. Next priorities: adapters for more patterns, opt-in schema validation, and fixture tooling based on feedback from developers maintaining real applications.
+
+Want to improve AppTwin? The [contributor guide](CONTRIBUTING.md) shows the minimum checks for your change and the [open starter issues](https://github.com/Axiki/apptwin/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) show currently unclaimed tasks. See the [0.2 roadmap](https://github.com/Axiki/apptwin/issues/6) before attempting a bigger adapter or packaging change. Useful feedback and tested minimal reproductions are welcome even if you never send a pull request.
 
 MIT licensed. No paid plan or telemetry in the project.
