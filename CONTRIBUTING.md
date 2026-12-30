@@ -23,7 +23,7 @@ Use the latest Node 22 release (at least 22.13 for the framework-free example) a
 | Café UI, static build, service worker or browser behavior | `npm test`, `npm run build`, `npx playwright install --with-deps chromium`, `npm run test:e2e` (from root). |
 | Vanilla task-list example | `cd examples/vanilla-tasks && npm ci && npm test`; start the example with `npm start` and check the changed interaction in your browser. |
 
-GitHub CI still runs the full existing core/types/build/browser/pack checks. The example has its own local tests; [#15](https://github.com/Axiki/apptwin/issues/15) tracks wiring them into CI. Tell us which checks you ran and which you could not run, with the exact failure or limitation; don't claim a passing test you didn't execute.
+GitHub CI still runs the full existing core/types/build/browser/pack checks. The example also has a dedicated CI job ([#18](https://github.com/Axiki/apptwin/pull/18)), which uses its committed lockfile and runs its local DOM smoke test. Tell us which checks you ran and which you could not run, with the exact failure or limitation; don't claim a passing test you didn't execute.
 
 ## What we review
 
