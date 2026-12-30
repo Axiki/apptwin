@@ -1,0 +1,22 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index f274013..a393a7b 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -25,3 +25,17 @@ jobs:
+         with:
+           name: offline-cafe-demo
+           path: dist/
++  vanilla-example:
++    runs-on: ubuntu-latest
++    defaults:
++      run:
++        working-directory: examples/vanilla-tasks
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '22.13.0'
++          cache: npm
++          cache-dependency-path: examples/vanilla-tasks/package-lock.json
++      - run: npm ci
++      - run: npm test
