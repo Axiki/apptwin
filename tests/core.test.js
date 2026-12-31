@@ -91,6 +91,39 @@ test("reset removes stored snapshot and resets role and order numbering", () => 
   assert.deepEqual(cafeTwin(s).get("/orders"), []);
   assert.equal(t.post("/orders", { items }).id, 101);
 });
+test("demo IDs and versions isolate storage and reset only one snapshot", () => {
+  const s = storage();
+  const makeTwin = (id, version, seed) => createTwin({
+    id, version, seed: { count: seed }, storage: s,
+    roles: ["guest", "staff"], initialRole: "guest",
+    routes: [
+      { method: "GET", path: "/count", roles: ["guest", "staff"], handle: ({ state }) => state.count },
+      { method: "POST", path: "/count", roles: ["guest", "staff"], handle: ({ state }) => ++state.count },
+    ],
+  });
+  const first = makeTwin("demo-a", 1, 10);
+  const other = makeTwin("demo-b", 1, 20);
+  assert.equal(first.post("/count", {}), 11);
+  assert.equal(other.post("/count", {}), 21);
+  const newer = makeTwin("demo-a", 2, 30);
+  assert.equal(newer.get("/count"), 30);
+  assert.equal(newer.post("/count", {}), 31);
+  assert.equal(s.data.size, 3);
+  assert.equal(makeTwin("demo-a", 1, 10).get("/count"), 11);
+  assert.equal(makeTwin("demo-b", 1, 20).get("/count"), 21);
+  assert.equal(makeTwin("demo-a", 2, 30).get("/count"), 31);
+
+  const untouched = new Map(s.data);
+  untouched.delete("apptwin:demo-a:v1");
+  first.setRole("staff");
+  first.reset();
+  assert.equal(first.get("/count"), 10);
+  assert.equal(first.getRole(), "guest");
+  assert.deepEqual(s.data, untouched);
+  assert.equal(makeTwin("demo-a", 1, 10).get("/count"), 10);
+  assert.equal(makeTwin("demo-b", 1, 20).get("/count"), 21);
+  assert.equal(makeTwin("demo-a", 2, 30).get("/count"), 31);
+});
 test("failed handler rolls back writes; GET cannot mutate; results are detached", () => {
   const t = createTwin({
     id: "atomic",
