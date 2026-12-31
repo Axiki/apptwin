@@ -157,6 +157,40 @@ test("unavailable storage produces warning and keeps session usable", () => {
   assert.equal(t.get("/orders").length, 1);
   assert.ok(t.getStorageWarning());
 });
+test("temporary storage write failure keeps commits in memory and recovers persistence", () => {
+  const s = storage();
+  const save = s.setItem;
+  let failNextWrite = false;
+  s.setItem = (key, value) => {
+    if (failNextWrite) {
+      failNextWrite = false;
+      throw new Error("synthetic storage quota");
+    }
+    save(key, value);
+  };
+  const t = cafeTwin(s);
+  const start = t.getRevision();
+  const first = t.post("/orders", { items });
+  assert.equal(t.getRevision(), start + 1);
+  assert.equal(t.getStorageWarning(), null);
+  assert.deepEqual(cafeTwin(s).get("/orders"), [first]);
+
+  failNextWrite = true;
+  const second = t.post("/orders", { items: [{ id: "toast", qty: 2 }] });
+  assert.equal(t.getRevision(), start + 2);
+  assert.ok(t.getStorageWarning());
+  assert.deepEqual(t.get("/orders"), [first, second]);
+  assert.deepEqual(cafeTwin(s).get("/orders"), [first]);
+
+  const third = t.post("/orders", { items: [{ id: "flatwhite", qty: 1 }] });
+  assert.equal(t.getRevision(), start + 3);
+  assert.equal(t.getStorageWarning(), null);
+  assert.equal(new Set([first.id, second.id, third.id]).size, 3);
+  assert.deepEqual(t.get("/orders"), [first, second, third]);
+  const reopened = cafeTwin(s);
+  assert.equal(reopened.getStorageWarning(), null);
+  assert.deepEqual(reopened.get("/orders"), [first, second, third]);
+});
 test("listeners notified only on writes and role change; unsubscribe works", () => {
   const t = cafeTwin();
   let x = 0;
