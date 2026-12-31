@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createTwin, TwinError } from "../src/index.js";
 import { cafeTwin } from "../demo/cafe.js";
 function storage() {
@@ -238,4 +239,57 @@ test("generic CRUD routes support put and delete with explicit data validation",
   assert.equal(t.get("/items")[0].name, "renamed");
   t.delete("/items", { id: 1 });
   assert.deepEqual(t.get("/items"), []);
+});
+
+// Run a separate process so Node treats any abandoned rejection as fatal.
+test("unsupported async routes do not leave an unhandled rejection or commit", () => {
+  const engine = new URL("../src/index.js", import.meta.url).href;
+  const child = spawnSync(process.execPath, [
+    "--unhandled-rejections=strict", "--input-type=module", "-e", `
+      import assert from "node:assert/strict";
+      import { createTwin } from ${JSON.stringify(engine)};
+      let writes = 0, notices = 0, thenCalls = 0;
+      const storage = {
+        getItem: () => null,
+        setItem: () => { writes++; },
+      };
+      const twin = createTwin({
+        id: "async-test", seed: { n: 0 }, roles: ["editor"], initialRole: "editor", storage,
+        routes: [
+          { method: "GET", path: "/n", roles: ["editor"], handle: ({ state }) => state.n },
+          { method: "POST", path: "/reject", roles: ["editor"], async handle({ state }) {
+            state.n = 99;
+            throw Error("synthetic rejected handler");
+          } },
+          { method: "POST", path: "/resolve", roles: ["editor"], async handle({ state }) {
+            state.n = 99;
+            return state.n;
+          } },
+          { method: "POST", path: "/thenable", roles: ["editor"], handle: () => ({
+            then() { thenCalls++; },
+          }) },
+          { method: "POST", path: "/increment", roles: ["editor"], handle: ({ state }) => ++state.n },
+        ],
+      });
+      twin.subscribe(() => { notices++; });
+      for (const path of ["/reject", "/resolve", "/thenable"]) {
+        assert.throws(() => twin.post(path), { name: "TypeError", message: "Async routes are not supported." });
+        assert.equal(twin.get("/n"), 0);
+        assert.equal(twin.getRevision(), 0);
+        assert.equal(writes, 0);
+        assert.equal(notices, 0);
+      }
+      assert.equal(thenCalls, 0);
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(twin.post("/increment"), 1);
+      assert.equal(twin.get("/n"), 1);
+      assert.equal(twin.getRevision(), 1);
+      assert.equal(writes, 1);
+      assert.equal(notices, 1);
+      console.log("async rejection handled, sync route works");
+    `,
+  ], { encoding: "utf8", timeout: 10000 });
+  assert.ifError(child.error);
+  assert.equal(child.status, 0, child.stderr);
+  assert.match(child.stdout, /async rejection handled, sync route works/);
 });

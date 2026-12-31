@@ -122,8 +122,16 @@ export function createTwin({
         role,
         error: fail,
       });
-      if (result && typeof result.then === "function")
+      if (result && typeof result.then === "function") {
+        // Discarded native Promises still need a rejection observer. Use the
+        // intrinsic method so ordinary custom thenables are not invoked.
+        try {
+          Promise.prototype.then.call(result, undefined, () => {});
+        } catch {
+          // Non-Promise thenables cannot be observed without invoking them.
+        }
         throw new TypeError("Async routes are not supported.");
+      }
       result = copy(result);
       if (method.toUpperCase() !== "GET") {
         state = draft;
