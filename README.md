@@ -18,7 +18,7 @@ Actual captures from the interactive demo. [Try it yourself](https://apptwin-dem
 
 In 30 seconds: add any items, place an order, switch to Kitchen, progress the order, return to Guest, and reload. It is a real, stateful synthetic workflow rather than a fixed recording. **[Play it now](https://apptwin-demo.axiki.chatgpt.site)**.
 
-To run it locally, requirements: Node.js 22 or newer and npm. No database, API key or account required.
+To run it locally, use Node.js 22.13+ (the latest Node 22 release is recommended) and npm, matching the CI environment and Vite's minimum supported Node 22 version. No database, API key or account required.
 
 ```sh
 git clone https://github.com/Axiki/apptwin.git
@@ -154,6 +154,6 @@ npm run pack:check              # inspect the package contents
 
 The first preview targets static React/Vite apps; the engine itself does not depend on React. Next priorities: adapters for more patterns, opt-in schema validation, and fixture tooling based on feedback from developers maintaining real applications.
 
-Want to improve AppTwin? The [contributor guide](CONTRIBUTING.md) shows the minimum checks for your change and the [open starter issues](https://github.com/Axiki/apptwin/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) show currently unclaimed tasks. See the [0.2 roadmap](https://github.com/Axiki/apptwin/issues/6) before attempting a bigger adapter or packaging change. Useful feedback and tested minimal reproductions are welcome even if you never send a pull request.
+Want to improve AppTwin? Start with the [unassigned starter tasks](https://github.com/Axiki/apptwin/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) and comment on one issue before coding. If you choose an engine regression, `npm ci && npm test` from the repository root is enough to get started: you do not need Playwright, a live server, database, or API key. The [contributor guide](CONTRIBUTING.md) explains the specific checks required for each kind of change. See the [0.2 roadmap](https://github.com/Axiki/apptwin/issues/6) before attempting a bigger adapter or packaging change. Useful feedback and tested minimal reproductions are welcome even if you never send a pull request.
 
 MIT licensed. No paid plan or telemetry in the project.
