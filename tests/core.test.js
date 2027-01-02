@@ -91,6 +91,46 @@ test("reset removes stored snapshot and resets role and order numbering", () => 
   assert.deepEqual(cafeTwin(s).get("/orders"), []);
   assert.equal(t.post("/orders", { items }).id, 101);
 });
+test("temporary storage remove failure warns, resets in memory, and recovers", () => {
+  const s = storage();
+  const t = cafeTwin(s);
+  const order = t.post("/orders", { items });
+  t.setRole("staff");
+  const saved = new Map(s.data);
+  assert.equal(saved.size, 1);
+  const start = t.getRevision();
+  const seen = [];
+  t.subscribe(() => seen.push(t.getRevision()));
+
+  const remove = s.removeItem;
+  s.removeItem = () => {
+    throw new Error("synthetic storage remove failure");
+  };
+  t.reset();
+  assert.equal(t.getRole(), "guest");
+  assert.deepEqual(t.get("/orders"), []);
+  assert.equal(t.getRevision(), start + 1);
+  assert.deepEqual(seen, [start + 1]);
+  assert.equal(t.getStorageWarning(), "Could not remove the stored demo state.");
+  assert.deepEqual(s.data, saved);
+  const reopened = cafeTwin(s);
+  assert.deepEqual(reopened.get("/orders"), [order]);
+
+  s.removeItem = remove;
+  t.reset();
+  assert.equal(t.getStorageWarning(), null);
+  assert.equal(t.getRole(), "guest");
+  assert.deepEqual(t.get("/orders"), []);
+  assert.equal(t.getRevision(), start + 2);
+  assert.deepEqual(seen, [start + 1, start + 2]);
+  assert.equal(s.data.size, 0);
+  const fresh = cafeTwin(s);
+  assert.equal(fresh.getRole(), "guest");
+  assert.equal(fresh.getStorageWarning(), null);
+  assert.deepEqual(fresh.get("/orders"), []);
+  assert.equal(fresh.post("/orders", { items }).id, 101);
+});
+
 test("demo IDs and versions isolate storage and reset only one snapshot", () => {
   const s = storage();
   const makeTwin = (id, version, seed) => createTwin({
