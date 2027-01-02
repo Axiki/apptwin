@@ -18,7 +18,7 @@ Actual captures from the interactive demo. [Try it yourself](https://apptwin-dem
 
 In 30 seconds: add any items, place an order, switch to Kitchen, progress the order, return to Guest, and reload. It is a real, stateful synthetic workflow rather than a fixed recording. **[Play it now](https://apptwin-demo.axiki.chatgpt.site)**.
 
-To run it locally, use Node.js 22.13+ (the latest Node 22 release is recommended) and npm, matching the CI environment and Vite's minimum supported Node 22 version. No database, API key or account required.
+To run it locally, use Node.js 22.13+ (the latest Node 22 release is recommended) and npm, matching the example CI environment and satisfying Vite's Node 22.12+ requirement. No database, API key or account required.
 
 ```sh
 git clone https://github.com/Axiki/apptwin.git
@@ -53,12 +53,12 @@ A screenshot-driven demo is useful for guided walkthroughs, but it cannot repres
 
 ## Use the engine in your app
 
-Use an immutable source snapshot of the public package, verified on Node.js 24. Node.js 22+ is supported. No npm registry release yet; the engine has zero runtime dependencies.
+Use an immutable source snapshot of the public package with passing Node.js 22 CI, including the async-route fix and storage regression checks. Node.js 22+ is supported. No npm registry release yet; the engine has zero runtime dependencies.
 
 In an existing project, run:
 
 ```sh
-npm install --ignore-scripts https://codeload.github.com/Axiki/apptwin/tar.gz/2371e1786f7e78a651ddbc493762899c4b52e983
+npm install --ignore-scripts https://codeload.github.com/Axiki/apptwin/tar.gz/7145f944ae410642c325b741a5dc47e0028c278d
 ```
 
 Starting from scratch? Create a folder, run `npm init -y` and the install command above, save this example as `quickstart.mjs`, then run `node quickstart.mjs`. No server, credentials or database required.
